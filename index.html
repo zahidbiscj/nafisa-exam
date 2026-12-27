@@ -171,6 +171,10 @@ label.nm{display:block;font-weight:600;margin-bottom:4px;font-size:16px}
 .steps2 li::before{content:counter(s,bengali);flex:none;width:34px;height:34px;border-radius:50%;background:var(--acc);color:#1b1400;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:17px}
 .steps2 b{color:var(--acc)}
 .sec{font:400 24px/1.3 "Tiro Bangla",serif;color:#fff;margin:26px 0 12px}
+/* ছোট পর্দায় স্ক্রল ছাড়াই নামের ঘর ও "শুরু করুন" বোতাম দেখা যাবে */
+@media(max-width:700px),(max-height:700px){.hero .chips{display:none}.hin{padding-top:8px;padding-bottom:58px}}
+@media(max-height:520px){.hero .kick,.namecard>p:not(.err):not(.key){display:none}.hin{padding-top:4px;padding-bottom:54px}.hero h1{font-size:28px}.hero .sub{font-size:18px;margin:0}.namecard{padding-top:8px}.namecard h2{font-size:19px}#name{padding:7px 14px}}
+@media(max-height:430px){.tabs div{padding:4px 12px}.hero .sub{display:none}.namecard h2{display:none}.err:empty{min-height:0}.namecard .btn{min-height:46px}}
 </style>
 <section class="page" id="p0">
 <div class="namecard">
@@ -376,6 +380,7 @@ let st = {name:"", ans:Array(20).fill(-1)};
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.ans) && s.ans.length===20) st = Object.assign(st, s); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 let page = 0;
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 const $ = id => document.getElementById(id);
 const has = id => !!$(id);
 
