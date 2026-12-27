@@ -191,7 +191,7 @@ label.nm{display:block;font-weight:600;margin-bottom:4px;font-size:16px}
 <li><span>মোট <b>২০টি প্রশ্ন</b>, প্রতিটিতে ৩টি অপশন। একটি বেছে নিন, সব প্রশ্নের উত্তর দিতে হবে।</span></li>
 <li><span><b>প্রশ্ন ১–১০:</b> ঘটনা পড়ে বের করুন কোন আয়াত বা হাদিসের সাথে মেলে।</span></li>
 <li><span><b>প্রশ্ন ১১–২০:</b> রেফারেন্সের আয়াত বা হাদিসটি পড়ে উত্তর দিন।</span></li>
-<li><span>উপরের বোতামগুলো দিয়ে <b>যেকোনো পাতায়</b> আগে-পরে যেতে পারবেন, উত্তরও বদলাতে পারবেন।</span></li>
+<li><span>নাম লেখার পর উপরের বোতামগুলো দিয়ে <b>যেকোনো পাতায়</b> আগে-পরে যেতে পারবেন, উত্তরও বদলাতে পারবেন।</span></li>
 <li><span>ChatGPT বা অন্য কোনো AI, কিংবা অন্য কারো কাছ থেকে উত্তর নেবেন না। প্রশ্নের স্ক্রিনশট কাউকে পাঠাবেন না। <b>আল্লাহ সব দেখছেন।</b></span></li>
 <li><span>শেষে "উত্তর জমা" পাতায় <b>"জমা দিন"</b> চাপুন। <b>জমা হয়ে গেছে</b> লেখা এলেই আপনার উত্তর আয়োজকের কাছে পৌঁছে গেছে।</span></li>
 <li><span>ফলাফল পরে গ্রুপে জানানো হবে, ইনশাআল্লাহ।</span></li>
@@ -410,6 +410,10 @@ const summary = () => {
 
 const show = n => {
   if (!has("p"+n)) n = 0;
+  // নাম ছাড়া প্রশ্ন বা জমার পাতায় যাওয়া যাবে না (আয়াত ও হাদিস পড়া যাবে)
+  const need = n>=1 && n<=3 && st.name.length < 2;
+  if (need) n = 0;
+  $("nerr").textContent = need ? "আগে নাম লিখুন।" : "";
   page = n;
   for (let k=0;k<5;k++) if (has("p"+k)) $("p"+k).classList.toggle("hide", k!==n);
   document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-current", +b.dataset.go===n ? "true" : "false"));
@@ -417,6 +421,7 @@ const show = n => {
   $("bg").classList.toggle("rich", n===0||n===3);
   if (n===3) summary();
   window.scrollTo(0,0);
+  if (need) $("name").focus();
 };
 
 document.addEventListener("click", e => {
@@ -439,10 +444,9 @@ document.addEventListener("click", e => {
 });
 
 $("name").value = st.name;
-$("name").addEventListener("input", () => { st.name = $("name").value.trim().replace(/\s+/g," "); save(); });
+$("name").addEventListener("input", () => { st.name = $("name").value.trim().replace(/\s+/g," "); save(); if (st.name.length >= 2) $("nerr").textContent = ""; });
 $("start").addEventListener("click", () => {
-  if (st.name.length < 2) { $("nerr").textContent = "আগে নাম লিখুন।"; $("name").focus(); return; }
-  $("nerr").textContent = ""; show(1);
+  show(1);
 });
 $("name").addEventListener("keydown", e => { if (e.key==="Enter") $("start").click(); });
 
