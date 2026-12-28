@@ -32,6 +32,7 @@ main{max-width:760px;margin:0 auto;padding:0 16px 24px}
 #p3 .done{padding:10px 12px;margin:10px 0}
 #p3 .done .ok{font-size:18px;margin:0}
 #p3 .err{margin:4px 0}
+#p3 .err.box{margin:12px 0;padding:14px 16px;border:2px solid var(--rose);border-radius:12px;background:rgba(255,107,127,.12);color:#ffd5db;font-size:17px;font-weight:600;line-height:1.6;white-space:pre-line;scroll-margin:80px}
 .thanks{margin:14px 0;padding:22px 20px 20px;text-align:center;border:2px solid var(--gold2);border-radius:20px;background:linear-gradient(180deg,#14304a,#0b1d30);box-shadow:0 0 0 6px rgba(233,207,138,.08),0 18px 40px rgba(0,0,0,.45);scroll-margin-top:72px;outline:0}
 .thanks svg{display:block;width:96px;height:56px;margin:0 auto}
 .thanks p{margin:0 0 12px;font-size:17px;line-height:1.7}
@@ -620,7 +621,7 @@ label.nm{display:block;font-weight:600;margin-bottom:4px;font-size:16px}
 <p>নাম আর ২০টা উত্তর মিলিয়ে দেখুন। কোনোটা বদলাতে চাইলে সেই নম্বরে চাপুন।</p>
 <div class="ans"><p class="who">নাম</p><p class="nmv" id="nmv"></p><div class="grid" id="grid"></div><p class="left" id="left"></p></div>
 <button class="btn big" id="send">জমা দিন</button>
-<p class="err" id="serr"></p>
+<p class="err" id="serr" role="alert"></p>
 <div id="thanks" class="thanks hide" role="status" tabindex="-1">
 <svg viewBox="0 0 120 70" aria-hidden="true"><path d="M66 8a27 27 0 1 0 17 42A31 31 0 0 1 66 8z" fill="#e9cf8a"/><path d="M88 14l3 8 8 .5-6.5 5 2.3 8-6.8-4.7-6.8 4.7 2.3-8-6.5-5 8-.5z" fill="#fff3c8"/></svg>
 <p class="tok">✅ উত্তর জমা হয়ে গেছে</p>
@@ -716,7 +717,7 @@ const show = n => {
   document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-current", +b.dataset.go===n ? "true" : "false"));
   $("hero").classList.toggle("hide", n!==0); $("hdr").classList.toggle("hide", n===0);
   $("bg").classList.toggle("rich", n===0||n===3);
-  if (n===3) summary();
+  if (n===3) { summary(); $("serr").textContent = ""; $("serr").classList.remove("box"); }
   window.scrollTo(0,0);
   if (need) $("name").focus();
 };
@@ -767,8 +768,10 @@ const copy = async () => {
 };
 $("send").addEventListener("click", async () => {
   const m = missing();
-  if (st.name.length < 2) { $("serr").textContent = "আগে প্রথম পাতায় নাম লিখুন।"; return; }
-  if (m.length) { $("serr").textContent = `${m.map(i=>bn(i+1)).join(", ")} নম্বর প্রশ্নের উত্তর বাকি আছে। উপরের লাল ঘরে চেপে সেখানে যান।`; return; }
+  const fail = t => { $("serr").textContent = t; $("serr").classList.add("box"); $("serr").scrollIntoView({block:"nearest"}); };
+  if (st.name.length < 2) { fail("⚠️ জমা হয়নি। আগে প্রথম পাতায় নাম লিখুন।"); return; }
+  if (m.length) { fail(`⚠️ জমা হয়নি। জমা দিতে হলে সব প্রশ্নের উত্তর দিতে হবে।\nবাকি আছে ${bn(m.length)}টি: প্রশ্ন ${m.map(i=>bn(i+1)).join(", ")}।\nউপরের লাল ঘরে চাপ দিলে সেই প্রশ্নে চলে যাবেন।`); return; }
+  $("serr").classList.remove("box");
   summary(); $("serr").textContent = "";
   const rows = [];
   for (let r=0;r<4;r++) rows.push(st.ans.slice(r*5,r*5+5).map((a,k)=>`${bn(r*5+k+1)}-${L[a]}`).join("  "));
