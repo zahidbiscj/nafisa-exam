@@ -206,7 +206,7 @@ label.nm{display:block;font-weight:600;margin-bottom:4px;font-size:16px}
 <li><span>মোট <b>২০টি প্রশ্ন</b>, প্রতিটিতে ৩টি অপশন। একটি বেছে নিন, সব প্রশ্নের উত্তর দিতে হবে।</span></li>
 <li><span><b>প্রশ্ন ১–১০:</b> নাফিসার গল্পের পর্ব ১ থেকে ১০। প্রতিটি পর্ব থেকে একটি প্রশ্ন, উত্তর সেই পর্বেই আছে।</span></li>
 <li><span><b>প্রশ্ন ১১–২০:</b> গল্পের পর্ব ১১ থেকে ২০। এখানেও উত্তর পাশে লেখা পর্বেই আছে।</span></li>
-<li><span>নাম লেখার পর উপরের বোতামগুলো দিয়ে <b>যেকোনো পাতায়</b> আগে-পরে যেতে পারবেন, উত্তরও বদলাতে পারবেন।</span></li>
+<li><span>নাম লেখার পর উপরের বোতামগুলো দিয়ে <b>যেকোনো পাতায়</b> আগে-পরে যেতে পারবেন, উত্তরও বদলাতে পারবেন। সব প্রশ্ন শেষ না করেও পাতা বদলানো যাবে, শুধু জমা দেওয়ার সময় সব উত্তর লাগবে।</span></li>
 <li><span>ChatGPT বা অন্য কোনো AI, কিংবা অন্য কারো কাছ থেকে উত্তর নেবেন না। প্রশ্নের স্ক্রিনশট কাউকে পাঠাবেন না। <b>আল্লাহ সব দেখছেন।</b></span></li>
 <li><span>শেষে "উত্তর জমা" পাতায় <b>"জমা দিন"</b> চাপুন। <b>জমা হয়ে গেছে</b> লেখা এলেই আপনার উত্তর আয়োজকের কাছে পৌঁছে গেছে।</span></li>
 <li><span>ফলাফল পরে গ্রুপে জানানো হবে, ইনশাআল্লাহ।</span></li>
@@ -562,7 +562,7 @@ label.nm{display:block;font-weight:600;margin-bottom:4px;font-size:16px}
 <p><b>সহিহ বুখারি ৬৪৬৪</b>আল্লাহর কাছে সবচেয়ে প্রিয় আমল সেটাই, যা নিয়মিত করা হয়, যদিও তা অল্প।</p>
 <button type="button" class="btn ghost shut">পর্ব ২০ বন্ধ করুন</button></details>
 </div>
-<div class="nav"><button class="btn ghost" data-go="0">← আগের পাতা</button><button class="btn" data-go="1">প্রশ্ন শুরু →</button></div>
+<div class="nav"><button class="btn ghost" data-go="0">← আগের পাতা</button><span class="cnt" id="c4" role="img"></span><button class="btn" data-go="1">প্রশ্ন শুরু →</button></div>
 </section>
 <!-- REFS PAGE END -->
 
@@ -699,9 +699,10 @@ $("q2").innerHTML = Q.slice(10).map((q,i)=>card(q,i+10)).join("");
 const missing = () => st.ans.map((a,i)=>a<0?i:-1).filter(i=>i>=0);
 const count = () => {
   const a = st.ans.slice(0,10).filter(x=>x>=0).length, b = st.ans.slice(10).filter(x=>x>=0).length;
-  [["c1",a],["c2",b]].forEach(([id,n]) => {
-    $(id).innerHTML = `<b>${bn(n)}</b>/১০<i><u style="width:${n*10}%"></u></i>`;
-    $(id).setAttribute("aria-label", `উত্তর দেওয়া হয়েছে ${bn(n)}/১০`); $(id).classList.toggle("full", n===10);
+  const n = a + b;
+  ["c1","c2","c4"].filter(has).forEach(id => {
+    $(id).innerHTML = `<b>${bn(n)}</b>/২০<i><u style="width:${n*5}%"></u></i>`;
+    $(id).setAttribute("aria-label", `উত্তর দেওয়া হয়েছে ${bn(n)}/২০`); $(id).classList.toggle("full", n===20);
   });
   $("t1").textContent = `(${bn(a)}/১০)`;
   $("t2").textContent = `(${bn(b)}/১০)`;
