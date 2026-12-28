@@ -33,6 +33,14 @@ main{max-width:760px;margin:0 auto;padding:0 16px 24px}
 #p3 .done .ok{font-size:18px;margin:0}
 #p3 .err{margin:4px 0}
 #p3 .err.box{margin:12px 0;padding:14px 16px;border:2px solid var(--rose);border-radius:12px;background:rgba(255,107,127,.12);color:#ffd5db;font-size:17px;font-weight:600;line-height:1.6;white-space:pre-line;scroll-margin:80px}
+.toast{position:fixed;top:0;left:0;right:0;z-index:20;width:min(440px,calc(100% - 24px));margin:0 auto;display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:18px;background:#12633a;border:2px solid #4fd68d;color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.65);pointer-events:none;visibility:hidden;opacity:0;transform:translateY(-110%);transition:transform .55s cubic-bezier(.2,1.2,.4,1),opacity .35s,visibility 0s .55s}
+.toast.on{visibility:visible;opacity:1;transform:translateY(72px);transition-delay:0s}
+.toast.bad{background:#7d1f30;border-color:var(--rose)}
+.toast span{flex:none;width:40px;height:40px;border-radius:50%;background:#fff;color:#12633a;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700}
+.toast.bad span{color:#a3243c}
+.toast p{margin:0;line-height:1.4}
+.toast b{display:block;font-size:18px}
+.toast small{display:block;font-size:15px;opacity:.95}
 .thanks{margin:14px 0;padding:22px 20px 20px;text-align:center;border:2px solid var(--gold2);border-radius:20px;background:linear-gradient(180deg,#14304a,#0b1d30);box-shadow:0 0 0 6px rgba(233,207,138,.08),0 18px 40px rgba(0,0,0,.45);scroll-margin-top:72px;outline:0}
 .thanks svg{display:block;width:96px;height:56px;margin:0 auto}
 .thanks p{margin:0 0 12px;font-size:17px;line-height:1.7}
@@ -654,6 +662,7 @@ label.nm{display:block;font-weight:600;margin-bottom:4px;font-size:16px}
 </section>
 
 </main>
+<div id="toast" class="toast" aria-hidden="true"><span></span><p><b></b><small></small></p></div>
 
 <script>
 {
@@ -778,11 +787,20 @@ const copy = async () => {
   if (!ok) { try { const r = document.createRange(); r.selectNodeContents($("msg")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch (e) {} }
   return ok;
 };
+let toastT;
+const toast = (bad, title, sub) => {
+  const t = $("toast");
+  t.classList.toggle("bad", bad);
+  t.querySelector("span").textContent = bad ? "!" : "✓";
+  t.querySelector("b").textContent = title; t.querySelector("small").textContent = sub;
+  t.classList.add("on"); clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove("on"), 4500);
+};
 $("send").addEventListener("click", async () => {
   const m = missing();
   const fail = t => { $("serr").textContent = t; $("serr").classList.add("box"); $("serr").scrollIntoView({block:"nearest"}); };
-  if (st.name.length < 2) { fail("⚠️ জমা হয়নি। আগে প্রথম পাতায় নাম লিখুন।"); return; }
-  if (m.length) { fail(`⚠️ জমা হয়নি। জমা দিতে হলে সব প্রশ্নের উত্তর দিতে হবে।\nবাকি আছে ${bn(m.length)}টি: প্রশ্ন ${m.map(i=>bn(i+1)).join(", ")}।\nউপরের লাল ঘরে চাপ দিলে সেই প্রশ্নে চলে যাবেন।`); return; }
+  if (st.name.length < 2) { fail("⚠️ জমা হয়নি। আগে প্রথম পাতায় নাম লিখুন।"); toast(true, "জমা হয়নি", "আগে নাম লিখুন।"); return; }
+  if (m.length) { fail(`⚠️ জমা হয়নি। জমা দিতে হলে সব প্রশ্নের উত্তর দিতে হবে।\nবাকি আছে ${bn(m.length)}টি: প্রশ্ন ${m.map(i=>bn(i+1)).join(", ")}।\nউপরের লাল ঘরে চাপ দিলে সেই প্রশ্নে চলে যাবেন।`); toast(true, "জমা হয়নি", `সব প্রশ্নের উত্তর দিন। বাকি ${bn(m.length)}টি।`); return; }
   $("serr").classList.remove("box");
   summary(); $("serr").textContent = "";
   const rows = [];
@@ -799,10 +817,12 @@ $("send").addEventListener("click", async () => {
     $("tnm").textContent = st.name;
     $("send").classList.add("hide"); $("after").classList.add("hide");
     $("thanks").classList.remove("hide"); $("thanks").scrollIntoView(); $("thanks").focus({preventScroll:true});
+    toast(false, "উত্তর জমা হয়ে গেছে", "জাযাকাল্লাহু খাইরান");
   } catch (e) {
     $("serr").textContent = "";
     $("okmsg").textContent = "ইন্টারনেটের কারণে সরাসরি জমা হয়নি। নিচের বোতাম চাপুন:";
     $("fb").classList.remove("hide"); $("after").classList.remove("hide");
+    toast(true, "এখনো জমা হয়নি", "নিচের বোতাম চেপে জমা দিন।");
   }
 });
 
