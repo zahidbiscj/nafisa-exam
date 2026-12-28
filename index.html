@@ -32,6 +32,17 @@ main{max-width:760px;margin:0 auto;padding:0 16px 24px}
 #p3 .done{padding:10px 12px;margin:10px 0}
 #p3 .done .ok{font-size:18px;margin:0}
 #p3 .err{margin:4px 0}
+.thanks{margin:14px 0;padding:22px 20px 20px;text-align:center;border:2px solid var(--gold2);border-radius:20px;background:linear-gradient(180deg,#14304a,#0b1d30);box-shadow:0 0 0 6px rgba(233,207,138,.08),0 18px 40px rgba(0,0,0,.45);scroll-margin-top:72px;outline:0}
+.thanks svg{width:96px;height:56px}
+.thanks p{margin:0 0 12px;font-size:17px;line-height:1.7}
+.thanks h3{font:400 32px/1.25 "Tiro Bangla",serif;color:var(--acc);margin:0 0 2px}
+.thanks b{color:var(--acc)}
+.thanks .tok{display:inline-block;margin:6px 0 10px;padding:4px 16px;border-radius:20px;background:rgba(31,157,85,.2);border:1px solid var(--go);font-size:16px;font-weight:600}
+.thanks .tnm{font-size:22px;font-weight:700;color:#fff;overflow-wrap:anywhere}
+.thanks .tdua{padding:12px 14px;border-radius:12px;background:rgba(233,207,138,.1);color:#f6e3a8;font-weight:500}
+.thanks .tsm{color:var(--soft);font-size:16px}
+.thanks .tby{margin:0;padding-top:12px;border-top:1px solid var(--line);font-size:15px;color:var(--soft)}
+.thanks .tby b{display:block;font:400 23px/1.4 "Tiro Bangla",serif}
 #p3 .ans .left{margin:6px 0 0;font-size:14px}
 #sky .ro{opacity:0;transition:opacity 1.4s ease}
 #bg.rich .ro{opacity:1}
@@ -610,6 +621,17 @@ label.nm{display:block;font-weight:600;margin-bottom:4px;font-size:16px}
 <div class="ans"><p class="who">নাম</p><p class="nmv" id="nmv"></p><div class="grid" id="grid"></div><p class="left" id="left"></p></div>
 <button class="btn big" id="send">জমা দিন</button>
 <p class="err" id="serr"></p>
+<div id="thanks" class="thanks hide" role="status" tabindex="-1">
+<svg viewBox="0 0 120 70" aria-hidden="true"><path d="M66 8a27 27 0 1 0 17 42A31 31 0 0 1 66 8z" fill="#e9cf8a"/><path d="M88 14l3 8 8 .5-6.5 5 2.3 8-6.8-4.7-6.8 4.7 2.3-8-6.5-5 8-.5z" fill="#fff3c8"/></svg>
+<p class="tok">✅ উত্তর জমা হয়ে গেছে</p>
+<h3>জাযাকাল্লাহু খাইরান</h3>
+<p class="tnm" id="tnm"></p>
+<p>নাফিসার সাথে ২০ পর্বের এই সফরে শেষ পর্যন্ত থাকার জন্য আপনাকে আন্তরিক ধন্যবাদ।</p>
+<p>নাফিসা ফিরে আসার সুযোগ পেয়েছিল, সবাই পায় না। তাই “কাল থেকে” নয়, চলুন <b>আজ থেকেই</b> শুরু করি।</p>
+<p class="tdua">হে আল্লাহ, আমাদের কবরকে আলোকিত করুন, হিসাব সহজ করুন, আর আমাদের সবাইকে জান্নাতুল ফেরদাউসে একত্র করুন। আমিন।</p>
+<p class="tsm">ফলাফল গ্রুপে জানানো হবে, ইনশাআল্লাহ।</p>
+<p class="tby">ভালোবাসা ও দোয়ায়<b>ইসলামিক লাইফস্টাইল গ্রুপ</b></p>
+</div>
 <div id="after" class="hide">
 <div class="done">
 <p class="ok" id="okmsg"></p>
@@ -756,16 +778,16 @@ $("send").addEventListener("click", async () => {
   body.set("entry.379049302", rows.join("\n"));
   $("send").disabled = true; $("serr").textContent = "জমা হচ্ছে...";
   $("wa").href = FORM_URL + "?submit=Submit&" + body.toString();
-  $("after").classList.remove("hide");
   try {
     await fetch(FORM_URL, {method:"POST", mode:"no-cors", body});
     $("serr").textContent = "";
-    $("okmsg").textContent = "✅ আপনার উত্তর জমা হয়ে গেছে। জাযাকাল্লাহু খাইরান।";
-    $("fb").classList.add("hide");
+    $("tnm").textContent = st.name;
+    $("send").classList.add("hide"); $("after").classList.add("hide");
+    $("thanks").classList.remove("hide"); $("thanks").scrollIntoView(); $("thanks").focus({preventScroll:true});
   } catch (e) {
     $("serr").textContent = "";
     $("okmsg").textContent = "ইন্টারনেটের কারণে সরাসরি জমা হয়নি। নিচের বোতাম চাপুন:";
-    $("fb").classList.remove("hide");
+    $("fb").classList.remove("hide"); $("after").classList.remove("hide");
   }
 });
 
