@@ -562,6 +562,7 @@ label.nm{display:block;font-weight:600;margin-bottom:4px;font-size:16px}
 <p><b>সহিহ বুখারি ৬৪৬৪</b>আল্লাহর কাছে সবচেয়ে প্রিয় আমল সেটাই, যা নিয়মিত করা হয়, যদিও তা অল্প।</p>
 <button type="button" class="btn ghost shut">পর্ব ২০ বন্ধ করুন</button></details>
 </div>
+<div class="nav"><button class="btn ghost" data-go="0">← আগের পাতা</button><button class="btn" data-go="1">প্রশ্ন শুরু →</button></div>
 </section>
 <!-- REFS PAGE END -->
 
@@ -577,21 +578,29 @@ label.nm{display:block;font-weight:600;margin-bottom:4px;font-size:16px}
 .opt[aria-checked=true] span::after{content:"✓"}
 .q.done-q{border-color:var(--gold2)}
 .q.miss{outline:3px solid var(--rose)}
-.nav{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:22px}
-.cnt{color:var(--soft);font-size:16px}
+.nav{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;gap:10px;justify-content:space-between;align-items:center;margin:22px 0 0;padding:8px;border:1.5px solid rgba(233,207,138,.55);border-radius:32px;background:#0d2236;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.nav .btn{flex:none;min-height:46px;padding:4px 18px;font-size:16px;border-radius:24px}
+.nav .btn.ghost{border-width:1.5px;border-color:var(--line);background:var(--bg2)}
+.nav .btn:active{transform:scale(.96)}
+.cnt{flex:1;max-width:120px;text-align:center;font-size:16px;line-height:1.2;color:var(--ink)}
+.cnt b{color:var(--acc)}
+.cnt i{display:block;height:5px;margin-top:5px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}
+.cnt u{display:block;height:100%;border-radius:3px;background:var(--acc);transition:width .3s}
+.cnt.full b{color:#7ee0a6}.cnt.full u{background:#3cc47c}
+@media(max-width:360px){.nav{gap:8px}.nav .btn{padding:4px 13px;font-size:15px}}
 </style>
 <section class="page hide" id="p1">
 <h2>প্রশ্ন ১–১০: পর্ব ১ থেকে ১০</h2>
 <p>প্রতিটি প্রশ্নের পাশে পর্বের নম্বর দেওয়া আছে। সেই পর্বটা খুলে পড়ুন, উত্তর সেখানেই আছে।</p>
 <div id="q1"></div>
-<div class="nav"><button class="btn ghost" data-go="0">আগের পাতা</button><span class="cnt" id="c1"></span><button class="btn" data-go="2">পরের পাতা</button></div>
+<div class="nav"><button class="btn ghost" data-go="4">← আগের পাতা</button><span class="cnt" id="c1" role="img"></span><button class="btn" data-go="2">পরের পাতা →</button></div>
 </section>
 
 <section class="page hide" id="p2">
 <h2>প্রশ্ন ১১–২০: পর্ব ১১ থেকে ২০</h2>
 <p>প্রতিটি প্রশ্নের পাশে পর্বের নম্বর দেওয়া আছে। সেই পর্বটা খুলে পড়ুন, উত্তর সেখানেই আছে।</p>
 <div id="q2"></div>
-<div class="nav"><button class="btn ghost" data-go="1">আগের পাতা</button><span class="cnt" id="c2"></span><button class="btn" data-go="3">পরের পাতা: উত্তর জমা</button></div>
+<div class="nav"><button class="btn ghost" data-go="1">← আগের পাতা</button><span class="cnt" id="c2" role="img"></span><button class="btn" data-go="3">উত্তর জমা →</button></div>
 </section>
 
 <style>
@@ -690,8 +699,10 @@ $("q2").innerHTML = Q.slice(10).map((q,i)=>card(q,i+10)).join("");
 const missing = () => st.ans.map((a,i)=>a<0?i:-1).filter(i=>i>=0);
 const count = () => {
   const a = st.ans.slice(0,10).filter(x=>x>=0).length, b = st.ans.slice(10).filter(x=>x>=0).length;
-  $("c1").textContent = `উত্তর দেওয়া: ${bn(a)}/১০`;
-  $("c2").textContent = `উত্তর দেওয়া: ${bn(b)}/১০`;
+  [["c1",a],["c2",b]].forEach(([id,n]) => {
+    $(id).innerHTML = `<b>${bn(n)}</b>/১০<i><u style="width:${n*10}%"></u></i>`;
+    $(id).setAttribute("aria-label", `উত্তর দেওয়া হয়েছে ${bn(n)}/১০`); $(id).classList.toggle("full", n===10);
+  });
   $("t1").textContent = `(${bn(a)}/১০)`;
   $("t2").textContent = `(${bn(b)}/১০)`;
   $("prog").style.width = ((a+b)/20*100) + "%";
